@@ -1,0 +1,6 @@
+@extends('layouts.app')
+
+@section('content')
+  <h1 class="text-3xl font-bold text-blue-500">Головна</h1>
+  <p class="mt-4 text-gray-600">Перевірка Tailwind!</p>
+@endsection
