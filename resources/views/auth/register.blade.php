@@ -49,4 +49,9 @@
             </x-primary-button>
         </div>
     </form>
+    <div class="mt-4 text-center">
+        <a href="{{ route('apartments.index') }}" class="text-sm text-gray-600 hover:text-gray-900">
+            ⬅️ Назад на головну
+        </a>
+    </div>
 </x-guest-layout>

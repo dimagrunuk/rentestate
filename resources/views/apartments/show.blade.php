@@ -1,0 +1,157 @@
+@extends('layouts.rent')
+
+@section('content')
+    <div class="container py-4">
+        <div class="row">
+            <!-- Основна інформація про квартиру -->
+            <div class="col-lg-8">
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-body p-4">
+                        <h1 class="h2 mb-3 text-primary">{{ $apartment->title }}</h1>
+
+                        <div class="d-flex align-items-center mb-3">
+                            <i class="fas fa-map-marker-alt text-danger me-2"></i>
+                            <span class="fw-semibold">{{ $apartment->address }}</span>
+                        </div>
+
+                        <p class="text-muted mb-4">{{ $apartment->description }}</p>
+
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div>
+                                <span class="h3 text-success fw-bold">{{ $apartment->price }} грн/ніч</span>
+                            </div>
+                        </div>
+
+                        <!-- Фото квартири -->
+                        @if($apartment->images->count() > 0)
+                            <div class="mb-4">
+                                <h4 class="mb-3">Фото</h4>
+                                <div class="row g-3">
+                                    @foreach($apartment->images as $image)
+                                        <div class="col-md-4 col-6">
+                                            <img src="{{ asset('storage/' . $image->image_path) }}"
+                                                 class="img-fluid rounded shadow-sm"
+                                                 style="height: 200px; width: 100%; object-fit: cover;"
+                                                 alt="Фото квартири">
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endif
+
+                        <!-- Відгуки -->
+                        <div class="mb-4">
+                            <h4 class="mb-3">Відгуки</h4>
+                            @forelse($apartment->reviews as $review)
+                                <div class="card border-0 bg-light mb-3">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <div class="text-warning">
+                                                @for($i = 1; $i <= 5; $i++)
+                                                    <i class="fas fa-star{{ $i <= $review->rating ? '' : '-empty' }}"></i>
+                                                @endfor
+                                                <span class="ms-2 text-dark fw-semibold">{{ $review->rating }}/5</span>
+                                            </div>
+                                        </div>
+                                        <p class="mb-0 text-dark">{{ $review->comment }}</p>
+                                    </div>
+                                </div>
+                            @empty
+                                <div class="text-center py-4">
+                                    <i class="fas fa-comment-slash text-muted fa-2x mb-2"></i>
+                                    <p class="text-muted mb-0">Поки немає відгуків.</p>
+                                </div>
+                            @endforelse
+                        </div>
+
+                        <a href="{{ route('apartments.index') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-arrow-left me-2"></i>Назад до списку
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Блок бронювання -->
+            <div class="col-lg-4">
+                <div class="card shadow-sm border-0 sticky-top" style="top: 20px;">
+                    <div class="card-body p-4">
+                        @auth
+                            <h4 class="mb-4 text-center">Забронювати</h4>
+                            <form action="{{ route('bookings.store') }}" method="POST">
+                                @csrf
+                                <input type="hidden" name="apartment_id" value="{{ $apartment->id }}">
+
+                                <div class="mb-3">
+                                    <label for="start_date" class="form-label fw-semibold">
+                                        <i class="fas fa-calendar-plus me-2 text-primary"></i>Дата заїзду
+                                    </label>
+                                    <input type="date" name="start_date" class="form-control form-control-lg" required
+                                           min="{{ date('Y-m-d') }}">
+                                </div>
+
+                                <div class="mb-4">
+                                    <label for="end_date" class="form-label fw-semibold">
+                                        <i class="fas fa-calendar-minus me-2 text-primary"></i>Дата виїзду
+                                    </label>
+                                    <input type="date" name="end_date" class="form-control form-control-lg" required
+                                           min="{{ date('Y-m-d') }}">
+                                </div>
+
+                                <button type="submit" class="btn btn-success btn-lg w-100 py-3 fw-semibold">
+                                    <i class="fas fa-calendar-check me-2"></i>Забронювати
+                                </button>
+                            </form>
+                        @else
+                            <div class="text-center py-4">
+                                <i class="fas fa-lock text-primary fa-3x mb-3"></i>
+                                <h5 class="mb-3">Увійдіть для бронювання</h5>
+                                <p class="text-muted mb-3">Щоб забронювати квартиру, увійдіть у систему</p>
+                                <a href="{{ route('login') }}" class="btn btn-primary w-100">
+                                    <i class="fas fa-sign-in-alt me-2"></i>Увійти
+                                </a>
+                            </div>
+                        @endauth
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .card {
+            border-radius: 12px;
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn {
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .form-control {
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .form-control:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.1);
+        }
+
+        .text-warning {
+            color: #ffc107 !important;
+        }
+
+        .sticky-top {
+            position: sticky;
+            z-index: 10;
+        }
+    </style>
+
+    <!-- Додаємо Font Awesome для іконок -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+@endsection

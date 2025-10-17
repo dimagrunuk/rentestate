@@ -1,0 +1,25 @@
+version: '3'
+
+services:
+  laravel.test:
+    image: laravelsail/php83-composer
+    command: >
+      bash -c "docker-php-ext-install pdo_mysql && composer install && php artisan serve --host=0.0.0.0 --port=80"
+    ports:
+      - '8000:80'
+    volumes:
+      - ./:/var/www/html
+    working_dir: /var/www/html
+    depends_on:
+      - mysql
+
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_DATABASE: laravel
+      MYSQL_USER: sail
+      MYSQL_PASSWORD: password
+    ports:
+      - "3307:3306"
+    restart: unless-stopped
