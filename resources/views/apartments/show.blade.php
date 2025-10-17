@@ -11,7 +11,7 @@
 
                         <div class="d-flex align-items-center mb-3">
                             <i class="fas fa-map-marker-alt text-danger me-2"></i>
-                            <span class="fw-semibold">{{ $apartment->address }}</span>
+                            <span class="fw-semibold">{{ $apartment->address }}, {{ $apartment->city }}</span>
                         </div>
 
                         <p class="text-muted mb-4">{{ $apartment->description }}</p>
@@ -22,10 +22,61 @@
                             </div>
                         </div>
 
+                        <!-- Детальна інформація -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <h5 class="mb-3">📊 Характеристики</h5>
+                                <div class="row">
+                                    <div class="col-6 mb-2">
+                                        <i class="fas fa-door-open text-primary me-2"></i>
+                                        <strong>Кімнати:</strong> {{ $apartment->rooms }}
+                                    </div>
+                                    <div class="col-6 mb-2">
+                                        <i class="fas fa-bath text-primary me-2"></i>
+                                        <strong>Ванні кімнати:</strong> {{ $apartment->bathrooms }}
+                                    </div>
+                                    <div class="col-6 mb-2">
+                                        <i class="fas fa-ruler-combined text-primary me-2"></i>
+                                        <strong>Площа:</strong> {{ $apartment->area }} м²
+                                    </div>
+                                    <div class="col-6 mb-2">
+                                        <i class="fas fa-city text-primary me-2"></i>
+                                        <strong>Місто:</strong> {{ $apartment->city }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <h5 class="mb-3">⭐ Зручності</h5>
+                                <div>
+                                    @if($apartment->has_wifi)
+                                        <div class="mb-2">
+                                            <i class="fas fa-wifi text-success me-2"></i>
+                                            <span>Wi-Fi</span>
+                                        </div>
+                                    @endif
+                                    @if($apartment->has_parking)
+                                        <div class="mb-2">
+                                            <i class="fas fa-car text-success me-2"></i>
+                                            <span>Парковка</span>
+                                        </div>
+                                    @endif
+                                    @if($apartment->has_kitchen)
+                                        <div class="mb-2">
+                                            <i class="fas fa-utensils text-success me-2"></i>
+                                            <span>Кухня</span>
+                                        </div>
+                                    @endif
+                                    @if(!$apartment->has_wifi && !$apartment->has_parking && !$apartment->has_kitchen)
+                                        <p class="text-muted">Зручності не вказані</p>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+
                         <!-- Фото квартири -->
                         @if($apartment->images->count() > 0)
                             <div class="mb-4">
-                                <h4 class="mb-3">Фото</h4>
+                                <h4 class="mb-3">📸 Фото</h4>
                                 <div class="row g-3">
                                     @foreach($apartment->images as $image)
                                         <div class="col-md-4 col-6">
@@ -37,11 +88,16 @@
                                     @endforeach
                                 </div>
                             </div>
+                        @else
+                            <div class="mb-4 text-center py-4 bg-light rounded">
+                                <i class="fas fa-camera text-muted fa-3x mb-3"></i>
+                                <p class="text-muted mb-0">Фото відсутні</p>
+                            </div>
                         @endif
 
                         <!-- Відгуки -->
                         <div class="mb-4">
-                            <h4 class="mb-3">Відгуки</h4>
+                            <h4 class="mb-3">💬 Відгуки</h4>
                             @forelse($apartment->reviews as $review)
                                 <div class="card border-0 bg-light mb-3">
                                     <div class="card-body">
@@ -52,6 +108,7 @@
                                                 @endfor
                                                 <span class="ms-2 text-dark fw-semibold">{{ $review->rating }}/5</span>
                                             </div>
+                                            <small class="text-muted">{{ $review->created_at->format('d.m.Y') }}</small>
                                         </div>
                                         <p class="mb-0 text-dark">{{ $review->comment }}</p>
                                     </div>
@@ -76,7 +133,7 @@
                 <div class="card shadow-sm border-0 sticky-top" style="top: 20px;">
                     <div class="card-body p-4">
                         @auth
-                            <h4 class="mb-4 text-center">Забронювати</h4>
+                            <h4 class="mb-4 text-center">📅 Забронювати</h4>
                             <form action="{{ route('bookings.store') }}" method="POST">
                                 @csrf
                                 <input type="hidden" name="apartment_id" value="{{ $apartment->id }}">

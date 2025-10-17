@@ -7,62 +7,62 @@ use Illuminate\Http\Request;
 
 class ApartmentController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(Request $request)
     {
-        // Використовуємо paginate() замість get()
-        $apartments = Apartment::with(['images', 'reviews'])->paginate(9);
+        $query = Apartment::query();
+
+        // Пошук за назвою, адресою або описом
+        if ($request->has('search') && $request->search) {
+            $query->where(function($q) use ($request) {
+                $q->where('title', 'like', '%' . $request->search . '%')
+                    ->orWhere('address', 'like', '%' . $request->search . '%')
+                    ->orWhere('description', 'like', '%' . $request->search . '%');
+            });
+        }
+
+        // Фільтр по місту
+        if ($request->has('city') && $request->city) {
+            $query->where('city', $request->city);
+        }
+
+        // Фільтр по максимальній ціні
+        if ($request->has('max_price') && $request->max_price) {
+            $query->where('price', '<=', $request->max_price);
+        }
+
+        // Фільтр по мінімальній кількості кімнат
+        if ($request->has('min_rooms') && $request->min_rooms) {
+            $query->where('rooms', '>=', $request->min_rooms);
+        }
+
+        // Фільтр по Wi-Fi
+        if ($request->has('has_wifi') && $request->has_wifi) {
+            $query->where('has_wifi', true);
+        }
+
+        // Фільтр по парковці
+        if ($request->has('has_parking') && $request->has_parking) {
+            $query->where('has_parking', true);
+        }
+
+        // Фільтр по кухні
+        if ($request->has('has_kitchen') && $request->has_kitchen) {
+            $query->where('has_kitchen', true);
+        }
+
+        // Сортування
+        $sort = $request->get('sort', 'created_at');
+        $order = $request->get('order', 'desc');
+        $query->orderBy($sort, $order);
+
+        $apartments = $query->paginate(12);
 
         return view('apartments.index', compact('apartments'));
     }
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     */
     public function show($id)
     {
-        $apartment = Apartment::with(['images', 'reviews'])->findOrFail($id);
-
+        $apartment = Apartment::findOrFail($id);
         return view('apartments.show', compact('apartment'));
-    }
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
     }
 }

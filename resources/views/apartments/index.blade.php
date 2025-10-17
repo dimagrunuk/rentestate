@@ -2,37 +2,102 @@
 
 @section('content')
     <div class="container py-4">
-        <!-- Заголовок та фільтри -->
+        <!-- Заголовок -->
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h1 class="h2 text-primary">Оренда квартир</h1>
-            <div class="d-flex gap-2">
-                <button class="btn btn-outline-primary">
-                    <i class="fas fa-filter me-2"></i>Фільтри
-                </button>
-                <button class="btn btn-outline-secondary">
-                    <i class="fas fa-sort me-2"></i>Сортування
-                </button>
+        </div>
+
+        <!-- Форма фільтрів -->
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-body">
+                <form action="{{ route('apartments.index') }}" method="GET" id="filter-form">
+                    <div class="row g-3">
+                        <!-- Пошук -->
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">🔍 Пошук</label>
+                            <input type="text" name="search" class="form-control"
+                                   placeholder="Назва, адреса, опис..."
+                                   value="{{ request('search') }}">
+                        </div>
+
+                        <!-- Місто -->
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">🏙️ Місто</label>
+                            <select name="city" class="form-select">
+                                <option value="">Всі міста</option>
+                                <option value="Київ" {{ request('city') == 'Київ' ? 'selected' : '' }}>Київ</option>
+                                <option value="Львів" {{ request('city') == 'Львів' ? 'selected' : '' }}>Львів</option>
+                                <option value="Одеса" {{ request('city') == 'Одеса' ? 'selected' : '' }}>Одеса</option>
+                            </select>
+                        </div>
+
+                        <!-- Макс. ціна -->
+                        <div class="col-md-2">
+                            <label class="form-label fw-semibold">💰 Ціна до</label>
+                            <input type="number" name="max_price" class="form-control"
+                                   placeholder="Макс. ціна"
+                                   value="{{ request('max_price') }}">
+                        </div>
+
+                        <!-- Мін. кімнати -->
+                        <div class="col-md-2">
+                            <label class="form-label fw-semibold">🛏️ Кімнати від</label>
+                            <select name="min_rooms" class="form-select">
+                                <option value="">Будь-яка</option>
+                                <option value="1" {{ request('min_rooms') == '1' ? 'selected' : '' }}>1 кімната</option>
+                                <option value="2" {{ request('min_rooms') == '2' ? 'selected' : '' }}>2 кімнати</option>
+                                <option value="3" {{ request('min_rooms') == '3' ? 'selected' : '' }}>3+ кімнати</option>
+                            </select>
+                        </div>
+
+                        <!-- Кнопка -->
+                        <div class="col-md-1 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Додаткові фільтри -->
+                    <div class="row g-3 mt-2">
+                        <div class="col-md-12">
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" name="has_wifi" value="1"
+                                       id="wifi" {{ request('has_wifi') ? 'checked' : '' }}>
+                                <label class="form-check-label" for="wifi">📶 Wi-Fi</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" name="has_parking" value="1"
+                                       id="parking" {{ request('has_parking') ? 'checked' : '' }}>
+                                <label class="form-check-label" for="parking">🚗 Парковка</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" name="has_kitchen" value="1"
+                                       id="kitchen" {{ request('has_kitchen') ? 'checked' : '' }}>
+                                <label class="form-check-label" for="kitchen">👨‍🍳 Кухня</label>
+                            </div>
+                        </div>
+                    </div>
+                </form>
             </div>
         </div>
 
-        <!-- Простий пошук -->
-        <div class="card shadow-sm border-0 mb-4">
-            <div class="card-body">
-                <div class="row g-3">
-                    <div class="col-md-8">
-                        <input type="text" class="form-control form-control-lg"
-                               placeholder="🔍 Пошук квартир за назвою або адресою...">
-                    </div>
-                    <div class="col-md-2">
-                        <input type="number" class="form-control form-control-lg"
-                               placeholder="Макс. ціна">
-                    </div>
-                    <div class="col-md-2">
-                        <button class="btn btn-primary btn-lg w-100">
-                            <i class="fas fa-search me-2"></i>Знайти
-                        </button>
-                    </div>
-                </div>
+        <!-- Сортування та інфо -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="text-muted">
+                Знайдено квартир: <strong>{{ $apartments->total() }}</strong>
+            </div>
+            <div class="dropdown">
+                <button class="btn btn-outline-secondary dropdown-toggle" type="button"
+                        data-bs-toggle="dropdown">
+                    <i class="fas fa-sort me-2"></i>
+                    Сортування
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="{{ request()->fullUrlWithQuery(['sort' => 'created_at', 'order' => 'desc']) }}">Новіші</a></li>
+                    <li><a class="dropdown-item" href="{{ request()->fullUrlWithQuery(['sort' => 'price', 'order' => 'asc']) }}">Ціна: за зростанням</a></li>
+                    <li><a class="dropdown-item" href="{{ request()->fullUrlWithQuery(['sort' => 'price', 'order' => 'desc']) }}">Ціна: за спаданням</a></li>
+                </ul>
             </div>
         </div>
 
@@ -65,10 +130,30 @@
 
                             <div class="d-flex align-items-center mb-2 text-muted">
                                 <i class="fas fa-map-marker-alt text-danger me-2"></i>
-                                <small>{{ Str::limit($apartment->address, 30) }}</small>
+                                <small>{{ $apartment->city }}, {{ Str::limit($apartment->address, 25) }}</small>
                             </div>
 
-                            <p class="card-text flex-grow-1 text-muted">
+                            <!-- Характеристики -->
+                            <div class="d-flex gap-3 mb-2 text-muted small">
+                                <span><i class="fas fa-door-open me-1"></i> {{ $apartment->rooms }} кім.</span>
+                                <span><i class="fas fa-bath me-1"></i> {{ $apartment->bathrooms }} ванн.</span>
+                                <span><i class="fas fa-ruler-combined me-1"></i> {{ $apartment->area }} м²</span>
+                            </div>
+
+                            <!-- Зручності -->
+                            <div class="mb-2">
+                                @if($apartment->has_wifi)
+                                    <span class="badge bg-primary bg-opacity-10 text-primary me-1">Wi-Fi</span>
+                                @endif
+                                @if($apartment->has_parking)
+                                    <span class="badge bg-success bg-opacity-10 text-success me-1">Парковка</span>
+                                @endif
+                                @if($apartment->has_kitchen)
+                                    <span class="badge bg-warning bg-opacity-10 text-warning me-1">Кухня</span>
+                                @endif
+                            </div>
+
+                            <p class="card-text flex-grow-1 text-muted small">
                                 {{ Str::limit($apartment->description, 100) }}
                             </p>
 
@@ -85,7 +170,7 @@
                                     @endif
                                 </div>
                                 <a href="{{ route('apartments.show', $apartment->id) }}"
-                                   class="btn btn-primary">
+                                   class="btn btn-primary btn-sm">
                                     Детальніше
                                 </a>
                             </div>
@@ -99,7 +184,7 @@
         @if($apartments->hasPages())
             <div class="d-flex justify-content-center mt-5">
                 <nav>
-                    {{ $apartments->links() }}
+                    {{ $apartments->withQueryString()->links() }}
                 </nav>
             </div>
         @endif
@@ -144,23 +229,9 @@
             border-radius: 8px;
             backdrop-filter: blur(10px);
         }
-
-        .btn {
-            border-radius: 8px;
-            transition: all 0.3s;
-        }
-
-        .form-control {
-            border-radius: 8px;
-            border: 1px solid #e0e0e0;
-        }
-
-        .form-control:focus {
-            border-color: #0d6efd;
-            box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.1);
-        }
     </style>
 
-    <!-- Додаємо Font Awesome -->
+    <!-- Додаємо Bootstrap JS для dropdown -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 @endsection
