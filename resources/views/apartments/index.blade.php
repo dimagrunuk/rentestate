@@ -108,7 +108,7 @@
                     <div class="card shadow-sm border-0 h-100 apartment-card">
                         <div class="position-relative">
                             @if($apartment->images->count() > 0)
-                                <img src="{{ asset('storage/' . $apartment->images->first()->image_path) }}"
+                                <img src="{{ $apartment->images->first()->image_path }}"
                                      class="card-img-top"
                                      style="height: 250px; object-fit: cover;"
                                      alt="{{ $apartment->title }}">

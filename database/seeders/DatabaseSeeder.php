@@ -15,14 +15,17 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        User::factory()->create([
+        // Створюємо користувача без email_verified_at
+        User::create([
             'name' => 'Test User',
             'email' => 'test@example.com',
+            'password' => bcrypt('password'),
         ]);
 
-        // Додаємо Seeder для квартир
+        // Додаємо Seeder для квартир та фото
         $this->call([
             ApartmentSeeder::class,
+            ApartmentImageSeeder::class,
         ]);
     }
 }

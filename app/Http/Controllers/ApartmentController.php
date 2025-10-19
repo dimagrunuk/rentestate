@@ -15,11 +15,10 @@ class ApartmentController extends Controller
         if ($request->has('search') && $request->search) {
             $query->where(function($q) use ($request) {
                 $q->where('title', 'like', '%' . $request->search . '%')
-                    ->orWhere('address', 'like', '%' . $request->search . '%')
+                    ->orWhere('location', 'like', '%' . $request->search . '%') // ← ТЕПЕР location
                     ->orWhere('description', 'like', '%' . $request->search . '%');
             });
         }
-
         // Фільтр по місту
         if ($request->has('city') && $request->city) {
             $query->where('city', $request->city);

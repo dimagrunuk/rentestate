@@ -80,7 +80,7 @@
                                 <div class="row g-3">
                                     @foreach($apartment->images as $image)
                                         <div class="col-md-4 col-6">
-                                            <img src="{{ asset('storage/' . $image->image_path) }}"
+                                            <img src="{{ $image->image_path }}"
                                                  class="img-fluid rounded shadow-sm"
                                                  style="height: 200px; width: 100%; object-fit: cover;"
                                                  alt="Фото квартири">
@@ -98,6 +98,53 @@
                         <!-- Відгуки -->
                         <div class="mb-4">
                             <h4 class="mb-3">💬 Відгуки</h4>
+
+                            <!-- Форма додавання відгуку -->
+                            @auth
+                                @if(!$apartment->reviews->where('user_id', Auth::id())->count())
+                                    <div class="card border-0 bg-light mb-4">
+                                        <div class="card-body">
+                                            <h5 class="mb-3">Залишити відгук</h5>
+                                            <form action="{{ route('reviews.store') }}" method="POST">
+                                                @csrf
+                                                <input type="hidden" name="apartment_id" value="{{ $apartment->id }}">
+
+                                                <!-- Рейтинг -->
+                                                <div class="mb-3">
+                                                    <label class="form-label fw-semibold">Ваша оцінка</label>
+                                                    <div class="rating-stars">
+                                                        @for($i = 5; $i >= 1; $i--)
+                                                            <input type="radio" id="star{{ $i }}" name="rating" value="{{ $i }}" {{ $i == 5 ? 'checked' : '' }}>
+                                                            <label for="star{{ $i }}" class="star-label">
+                                                                <i class="fas fa-star"></i>
+                                                            </label>
+                                                        @endfor
+                                                    </div>
+                                                </div>
+
+                                                <!-- Коментар -->
+                                                <div class="mb-3">
+                                                    <label for="comment" class="form-label fw-semibold">Ваш відгук</label>
+                                                    <textarea name="comment" class="form-control" rows="4"
+                                                              placeholder="Розкажіть про ваш досвід проживання..."
+                                                              required></textarea>
+                                                </div>
+
+                                                <button type="submit" class="btn btn-primary">
+                                                    <i class="fas fa-paper-plane me-2"></i>Надіслати відгук
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                @endif
+                            @else
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    Щоб залишити відгук, будь ласка, <a href="{{ route('login') }}">увійдіть в систему</a>.
+                                </div>
+                            @endauth
+
+                            <!-- Список відгуків -->
                             @forelse($apartment->reviews as $review)
                                 <div class="card border-0 bg-light mb-3">
                                     <div class="card-body">
@@ -108,7 +155,9 @@
                                                 @endfor
                                                 <span class="ms-2 text-dark fw-semibold">{{ $review->rating }}/5</span>
                                             </div>
-                                            <small class="text-muted">{{ $review->created_at->format('d.m.Y') }}</small>
+                                            <small class="text-muted">
+                                                {{ $review->user->name }} • {{ $review->created_at->format('d.m.Y') }}
+                                            </small>
                                         </div>
                                         <p class="mb-0 text-dark">{{ $review->comment }}</p>
                                     </div>
@@ -119,11 +168,43 @@
                                     <p class="text-muted mb-0">Поки немає відгуків.</p>
                                 </div>
                             @endforelse
+                            <!-- Кнопка Назад -->
+                            <div class="mt-4">
+                                <button onclick="history.back()" class="btn btn-outline-primary">
+                                    <i class="fas fa-arrow-left me-2"></i>Назад
+                                </button>
+                            </div>
                         </div>
 
-                        <a href="{{ route('apartments.index') }}" class="btn btn-outline-primary">
-                            <i class="fas fa-arrow-left me-2"></i>Назад до списку
-                        </a>
+                        <style>
+                            .rating-stars {
+                                display: flex;
+                                flex-direction: row-reverse;
+                                justify-content: flex-end;
+                                gap: 5px;
+                            }
+
+                            .rating-stars input {
+                                display: none;
+                            }
+
+                            .rating-stars .star-label {
+                                font-size: 24px;
+                                color: #ddd;
+                                cursor: pointer;
+                                transition: color 0.2s;
+                            }
+
+                            .rating-stars input:checked ~ .star-label,
+                            .rating-stars .star-label:hover,
+                            .rating-stars .star-label:hover ~ .star-label {
+                                color: #ffc107;
+                            }
+
+                            .rating-stars input:checked + .star-label {
+                                color: #ffc107;
+                            }
+                        </style>
                     </div>
                 </div>
             </div>
@@ -209,6 +290,4 @@
         }
     </style>
 
-    <!-- Додаємо Font Awesome для іконок -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 @endsection

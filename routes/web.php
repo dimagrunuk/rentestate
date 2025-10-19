@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ApartmentController;
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\ReviewController;
 
 // Головна сторінка
 Route::get('/', [ApartmentController::class, 'index'])->name('apartments.index');
@@ -13,7 +14,10 @@ Route::resource('apartments', ApartmentController::class);
 
 // Бронювання — тільки для авторизованих користувачів
 Route::middleware('auth')->group(function () {
-    Route::resource('bookings', BookingController::class)->only(['store', 'index', 'show']);
+    Route::resource('bookings', BookingController::class)->only(['store', 'index', 'show', 'destroy']);
+
+    // Відгуки — тільки для авторизованих користувачів
+    Route::resource('reviews', ReviewController::class)->only(['store']);
 
     // Профіль
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

@@ -2,13 +2,27 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Apartment extends Model
 {
+    use HasFactory;
+
     protected $fillable = [
-        'title', 'description', 'location', 'price', 'available_from'
+        'title',
+        'description',
+        'location',
+        'price',
+        'available_from',
+        'rooms',
+        'bathrooms',
+        'area',
+        'has_wifi',
+        'has_parking',
+        'has_kitchen',
+        'city'
     ];
 
     // Зв'язок з фотографіями
