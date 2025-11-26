@@ -1,11 +1,18 @@
 @extends('layouts.rent')
 
 @section('content')
-    <div class="container py-4">
+    <!-- КНОПКА "МОЇ ЧАТИ" -->
+    <div class="bg-blue-600 text-white py-3 text-center shadow-md">
+        <a href="{{ route('chats.index') }}" class="text-lg font-semibold hover:underline inline-flex items-center gap-2">
+            💬 Мої чати
+        </a>
+    </div>
+    </div>
         <!-- Заголовок -->
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h1 class="h2 text-primary">Оренда квартир</h1>
         </div>
+
 
         <!-- Форма фільтрів -->
         <div class="card shadow-sm border-0 mb-4">

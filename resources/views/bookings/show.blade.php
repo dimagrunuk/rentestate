@@ -49,6 +49,20 @@
                             <a href="{{ route('bookings.index') }}" class="btn btn-outline-primary">
                                 <i class="fas fa-list me-2"></i>Мої бронювання
                             </a>
+                            {{-- КНОПКА ВИДАЛЕННЯ БРОНЮВАННЯ --}}
+                            @auth
+                                @if($booking->user_id == Auth::id() && \Carbon\Carbon::parse($booking->start_date)->isFuture())
+                                    <form action="{{ route('bookings.destroy', $booking->id) }}" method="POST" class="d-inline">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-danger"
+                                                onclick="return confirm('Ви впевнені, що хочете скасувати це бронювання?')">
+                                            <i class="fas fa-times me-2"></i>Скасувати бронювання
+                                        </button>
+                                    </form>
+                                @endif
+                            @endauth
+                        </div>
                         </div>
                     </div>
                 </div>
